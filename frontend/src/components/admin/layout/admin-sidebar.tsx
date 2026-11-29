@@ -8,6 +8,7 @@ import {
   FolderKanban,
   Code2,
   Award,
+  Route,
   MessageSquare,
   UserRound,
   ArrowLeft,
@@ -34,6 +35,11 @@ const navigation = [
     label: "Certificates",
     href: "/admin/certificates",
     icon: Award,
+  },
+  {
+    label: "Journey",
+    href: "/admin/journey",
+    icon: Route,
   },
   {
     label: "Messages",

@@ -4,9 +4,9 @@
 
 The backend is a FastAPI application organized around feature-based modules.
 
-Each feature contains its own route handlers, Pydantic schemas, and service functions. Shared infrastructure remains in the `core/` and `dependencies/` packages.
+Each feature generally contains route handlers, Pydantic schemas, and service functions. Shared infrastructure is maintained in `core/` and `dependencies/`.
 
-The Messages implementation remains in the original `routes/`, `schemas/`, and `services/` packages.
+The Messages implementation intentionally remains in its original `routes/`, `schemas/`, and `services/` packages.
 
 ## Project structure
 
@@ -21,33 +21,13 @@ backend/
 │   │   └── auth.py
 │   ├── features/
 │   │   ├── auth/
-│   │   │   ├── routes.py
-│   │   │   ├── schemas.py
-│   │   │   └── service.py
 │   │   ├── certificates/
-│   │   │   ├── routes.py
-│   │   │   ├── schemas.py
-│   │   │   └── service.py
 │   │   ├── contact/
-│   │   │   ├── routes.py
-│   │   │   ├── schemas.py
-│   │   │   └── service.py
+│   │   ├── journey/
 │   │   ├── profile/
-│   │   │   ├── routes.py
-│   │   │   ├── schemas.py
-│   │   │   └── service.py
 │   │   ├── projects/
-│   │   │   ├── routes.py
-│   │   │   ├── schemas.py
-│   │   │   └── service.py
 │   │   ├── skills/
-│   │   │   ├── routes.py
-│   │   │   ├── schemas.py
-│   │   │   └── service.py
 │   │   └── uploads/
-│   │       ├── routes.py
-│   │       ├── schemas.py
-│   │       └── service.py
 │   ├── routes/
 │   │   └── messages.py
 │   ├── schemas/
@@ -56,67 +36,78 @@ backend/
 │   │   └── message_service.py
 │   └── main.py
 ├── docs/
+├── supabase/
+│   └── migrations/
 ├── requirements.txt
-└── .env
+└── README.md
 ```
 
-Each Python package also contains its appropriate `__init__.py` file.
+Each Python package contains its appropriate `__init__.py` file.
 
 ## Feature modules
 
-The `features/` package contains the following modules:
-
 | Feature | Responsibility |
 |---|---|
-| `auth/` | Administrator login, refresh, current-user, and logout endpoints |
-| `profile/` | Administrator profile retrieval and updates |
+| `auth/` | Administrator login, refresh, current-user, and logout |
 | `projects/` | Portfolio project operations |
 | `skills/` | Portfolio skill operations |
 | `certificates/` | Certificate operations |
+| `journey/` | Journey timeline operations |
 | `contact/` | Public contact submissions |
-| `uploads/` | Project, certificate, and avatar image uploads and deletion |
+| `messages` | Contact-message administration |
+| `profile/` | Administrator profile retrieval and updates |
+| `uploads/` | Project, certificate, and avatar image operations |
 
-Each feature separates its responsibilities:
+A typical feature separates responsibilities:
 
-- `routes.py`: API endpoints, HTTP handling, and dependencies.
+- `routes.py`: HTTP endpoints, request handling, and dependencies.
 - `schemas.py`: request validation and response models.
-- `service.py`: feature-specific business operations and Supabase interactions.
+- `service.py`: business operations and Supabase interactions.
 
 ## Messages module
 
-Messages remains separated from the migrated feature modules:
+Messages retains its existing structure:
 
-- `routes/messages.py`: message API endpoints.
-- `schemas/messages.py`: message request and response schemas.
-- `services/message_service.py`: message data operations.
+- `routes/messages.py`: API endpoints.
+- `schemas/messages.py`: request and response schemas.
+- `services/message_service.py`: message database operations.
 
-The Messages module is registered directly by `main.py`. Its existing implementation and API behavior are preserved.
+The Messages router is registered directly by `main.py`.
+
+The implementation supports listing, retrieving, updating status, and deleting messages. It is not necessary to move this module as part of ordinary feature development.
 
 ## Request flow
 
 Typical request flow:
 
-`HTTP request → main.py router → feature route → authentication dependency (when required) → schema validation → service → Supabase → HTTP response`
+`HTTP request → main.py router → feature route → authentication dependency (if required) → schema validation → service → Supabase → HTTP response`
 
-The exact flow depends on the endpoint. Public endpoints do not require administrator authentication.
+Public endpoints do not require administrator authentication. Protected endpoints use shared authentication dependencies.
 
 ## Application entry point
 
-`main.py` is responsible for:
+`app/main.py` is responsible for:
 
 - Creating the FastAPI application.
-- Configuring CORS middleware.
+- Loading application configuration.
+- Configuring CORS.
 - Registering feature routers.
 - Registering the Messages router.
-- Exposing the root and health endpoints.
+- Exposing root and health endpoints.
 
-All application feature routers are registered under the configured API prefix, normally `/api/v1`.
+Feature routers use the configured API prefix, normally `/api/v1`.
 
 ## Shared infrastructure
 
-### Core configuration
+### Configuration
 
-`core/config.py` loads environment-backed application settings, including the application name, version, environment, API prefix, CORS origins, and Supabase configuration.
+`core/config.py` loads environment-backed settings, including:
+
+- Application name and version.
+- Environment.
+- API prefix.
+- CORS origins.
+- Supabase URL and keys.
 
 ### Authentication dependencies
 
@@ -127,32 +118,43 @@ All application feature routers are registered under the configured API prefix, 
 
 ### Security utilities
 
-`core/security.py` contains shared security-related checks, including trusted administrator-role verification.
+`core/security.py` contains shared security-related checks, including administrator-role verification.
 
 ### Supabase clients
 
-`core/supabase.py` provides the regular and privileged Supabase clients.
+`core/supabase.py` provides two clients:
 
-- `get_supabase()` uses the configured public/publishable key.
-- `get_admin_supabase()` uses the server-side service-role key.
+- `get_supabase()`: uses the configured public/publishable key.
+- `get_admin_supabase()`: uses the server-side service-role key.
 
 The service-role key must never be exposed to frontend code.
 
-## Supabase data
+The Contact service uses the privileged client for inserting contact submissions. This addresses the Row Level Security restriction encountered when using the public client.
 
-The current service implementation expects these database tables:
+## Supabase database
 
-- `projects`
-- `skills`
-- `certificates`
-- `contact_messages`
-- `profiles`
+The application uses the following database tables:
 
-Database migrations and SQL schema definitions are not included in this project snapshot.
+| Table | Purpose |
+|---|---|
+| `projects` | Portfolio project records |
+| `skills` | Portfolio skills |
+| `certificates` | Certificate records |
+| `journey` | Journey timeline entries |
+| `contact_messages` | Visitor contact submissions |
+| `profiles` | Administrator profile information |
+
+The Journey migration is stored at:
+
+`supabase/migrations/202611290001_create_journey_table.sql`
+
+It creates the Journey table with UUID identifiers, period, title, description, display ordering, timestamps, RLS, a public-read policy, and an update timestamp trigger.
+
+Other database tables and policies must also be configured in the Supabase project to match the application's queries.
 
 ## Supabase Storage
 
-The upload feature uses three dedicated buckets:
+The upload feature uses three buckets:
 
 | Image type | Bucket | Folder |
 |---|---|---|
@@ -160,14 +162,18 @@ The upload feature uses three dedicated buckets:
 | Certificate images | `portfolio-certificates` | `certificates/` |
 | Administrator avatars | `portfolio-avatars` | `avatars/` |
 
-Uploads and deletions require administrator authorization. The upload routes validate image extensions, MIME types, binary signatures, and file size before using the Storage services.
+Uploads and deletions require administrator authorization. The upload service validates file extension, MIME type, binary signature, and size before using Storage.
 
 ## Frontend integration
 
-The application follows this integration boundary:
+Application flow:
 
 `Next.js frontend → FastAPI backend → Supabase`
 
-The frontend communicates with the backend through the configured API base URL. Privileged Supabase operations remain server-side.
+The frontend uses the configured API base URL and communicates through HTTP requests.
 
-Public portfolio sections may use frontend data independently of the backend public-read endpoints. Do not assume every public endpoint is already integrated into the frontend.
+Public sections currently retrieve Projects, Skills, Certificates, and Journey data from the backend. The Contact form submits to the public Contact endpoint.
+
+The admin interface uses protected endpoints for content management, messages, and profile operations.
+
+Privileged Supabase operations remain server-side.

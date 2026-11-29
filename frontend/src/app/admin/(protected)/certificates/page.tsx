@@ -213,8 +213,12 @@ export default function CertificatesPage() {
       throw new Error("Unable to identify the certificate image filename.");
     }
 
+    const filePath = ["certificates", filename]
+      .map(encodeURIComponent)
+      .join("/");
+
     await apiRequest(
-      `/uploads/certificates/${encodeURIComponent(filename)}`,
+      `/uploads/certificates/${filePath}`,
       { method: "DELETE" },
     );
   }
@@ -228,6 +232,7 @@ export default function CertificatesPage() {
     setNotice("");
 
     let uploadedImageUrl: string | null = null;
+    let cleanupFailed = false;
 
     const oldImageUrl = editingCertificate?.image_url || null;
 
@@ -238,6 +243,7 @@ export default function CertificatesPage() {
         setUploading(true);
 
         const uploaded = await uploadCertificateImage(imageFile);
+
         imageUrl = uploaded.image_url;
         uploadedImageUrl = uploaded.image_url;
 
@@ -269,26 +275,21 @@ export default function CertificatesPage() {
       }
 
       // Delete the previous image only after the database save succeeds.
-      if (
-        oldImageUrl &&
-        oldImageUrl !== imageUrl
-      ) {
+      if (oldImageUrl && oldImageUrl !== imageUrl) {
         try {
           await deleteCertificateImage(oldImageUrl);
         } catch {
-          setNotice(
-            "Certificate saved, but the previous image could not be deleted from storage.",
-          );
+          cleanupFailed = true;
         }
       }
 
-      if (!notice) {
-        setNotice(
-          editingCertificate
+      setNotice(
+        cleanupFailed
+          ? "Certificate saved, but the previous image could not be deleted from storage."
+          : editingCertificate
             ? "Certificate updated successfully."
             : "Certificate created successfully.",
-        );
-      }
+      );
 
       clearImageSelection();
       setFormOpen(false);
@@ -304,7 +305,7 @@ export default function CertificatesPage() {
           : "Unable to save the certificate.",
       );
 
-      // Avoid leaving an unused image in storage if the database save fails.
+      // Clean up the newly uploaded image if saving the certificate fails.
       if (uploadedImageUrl) {
         try {
           await deleteCertificateImage(uploadedImageUrl);

@@ -1,73 +1,92 @@
 # Component Guide
 
+This document describes the main frontend component areas and their responsibilities.
+
 ## Public layout
 
 Located in `src/components/public/layout/`:
 
-- `navbar.tsx`: public portfolio navigation and responsive mobile menu.
+- `navbar.tsx`: public portfolio navigation and responsive menu.
 - `footer.tsx`: portfolio footer.
 
 ## Public sections
 
 Located in `src/components/public/sections/`:
 
-- `hero.tsx`
-- `about.tsx`
-- `skills.tsx`
-- `projects.tsx`
-- `certificates.tsx`
-- `journey.tsx`
-- `contact.tsx`
+- `hero.tsx`: introduction and primary landing section.
+- `about.tsx`: personal and developer introduction.
+- `skills.tsx`: skills retrieved from the backend.
+- `projects.tsx`: project records retrieved from the backend.
+- `certificates.tsx`: certificate records retrieved from the backend.
+- `journey.tsx`: journey timeline retrieved from the backend.
+- `contact.tsx`: contact form connected to the backend.
 
-Most public section content is sourced from `src/lib/data.ts`.
+Skills, Projects, Certificates, and Journey use public API endpoints. Contact submits data to the public Contact API.
 
-The Contact section currently renders a mail link rather than a backend contact submission form.
+Hero and About presentation content remains managed on the frontend.
 
 ## Admin layout
 
 Located in `src/components/admin/layout/`:
 
-- `admin-sidebar.tsx`: administrator navigation.
-- `admin-header.tsx`: administrator header, profile information, and avatar display.
+- `admin-sidebar.tsx`: Admin navigation.
+- `admin-header.tsx`: administrator header and profile presentation.
 
-The Admin layout is shared by the protected management routes.
+The shared Admin layout is used by protected management routes.
 
 ## Dashboard feature
 
-Dashboard-specific components are located in `src/features/dashboard/components/`:
+Dashboard-specific components are located in `src/features/dashboard/components/`.
 
-- `dashboard-header.tsx`: Dashboard heading and administrator greeting.
-- `dashboard-stat-card.tsx`: reusable statistics card.
-- `dashboard-overview.tsx`: Quick Overview and Getting Started sections.
+The feature includes:
 
-Dashboard data and API handling are separated from the presentation components:
+- Dashboard heading and administrator greeting.
+- Reusable statistic cards.
+- Dashboard overview and getting-started presentation.
 
-- `src/features/dashboard/services/dashboard-service.ts`
-- `src/features/dashboard/types/dashboard.ts`
+Dashboard API handling and types are separated into:
 
-The route page composes these components rather than containing all Dashboard markup and API logic.
+- `src/features/dashboard/services/`
+- `src/features/dashboard/types/`
 
-## Other Admin pages
+The Dashboard route composes these feature components.
 
-Projects, Skills, Certificates, and Profile currently remain in their existing App Router page files.
+## Admin pages
 
-Their feature-based refactoring is planned. Do not assume these pages have already been moved into `src/features/`.
+Admin route-level implementations currently include:
 
-The Messages management interface remains deferred. Do not modify its existing folders or behavior as part of unrelated feature refactoring.
+| Page | Responsibility |
+|---|---|
+| Projects | Project CRUD and project image management |
+| Skills | Skill CRUD |
+| Certificates | Certificate CRUD and certificate image management |
+| Journey | Journey entry CRUD |
+| Messages | Visitor message filtering, status updates, and deletion |
+| Profile | Administrator profile and avatar management |
+
+These pages communicate with the FastAPI backend through the shared API helper.
 
 ## Shared components
 
-Located in `src/components/shared/`:
+Located in `src/components/shared/`.
 
-- `section-heading.tsx`: reusable label, title, and description presentation.
+Shared components should contain UI or behavior that is useful across multiple unrelated features.
+
+## API and authentication libraries
+
+Located in `src/lib/`:
+
+- `api.ts`: shared API requests, token attachment, JSON and FormData handling, and error handling.
+- `auth.ts`: login, refresh, current-user, and logout helpers.
+- `data.ts`: frontend-managed presentation data that is not retrieved from the backend.
 
 ## Guidelines
 
 - Keep components focused on one responsibility.
-- Keep feature-specific components, services, and types together under `src/features/<feature>/`.
+- Keep feature-specific code together when a feature has enough complexity to justify its own directory.
 - Keep globally shared components under `src/components/`.
 - Keep shared API and authentication infrastructure in `src/lib/`.
 - Use TypeScript for component props and API response shapes.
-- Preserve existing API behavior, validation, and responsive design when refactoring.
+- Preserve existing API behavior and responsive layouts when refactoring.
 - Avoid introducing dependencies for small presentation changes.
 - Update this guide when the component structure materially changes.

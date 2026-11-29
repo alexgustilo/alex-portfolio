@@ -5,6 +5,7 @@ from app.core.config import settings
 from app.features.auth.routes import router as auth_router
 from app.features.certificates.routes import router as certificates_router
 from app.features.contact.routes import router as contact_router
+from app.features.journey.routes import router as journey_router
 from app.routes.messages import router as messages_router
 from app.features.profile.routes import router as profile_router
 from app.features.projects.routes import router as projects_router
@@ -34,6 +35,7 @@ app.include_router(projects_router, prefix=settings.api_prefix)
 app.include_router(skills_router, prefix=settings.api_prefix)
 app.include_router(certificates_router, prefix=settings.api_prefix)
 app.include_router(contact_router, prefix=settings.api_prefix)
+app.include_router(journey_router, prefix=settings.api_prefix)
 app.include_router(messages_router, prefix=settings.api_prefix)
 app.include_router(profile_router, prefix=settings.api_prefix)
 app.include_router(uploads_router, prefix=settings.api_prefix)

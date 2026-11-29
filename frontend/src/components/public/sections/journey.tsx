@@ -1,7 +1,27 @@
 import SectionHeading from "@/components/shared/section-heading";
-import { journey } from "@/lib/data";
+import { apiRequest } from "@/lib/api";
 
-export default function Journey() {
+type JourneyEntry = {
+  id: string;
+  period: string;
+  title: string;
+  description: string;
+  display_order: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export default async function Journey() {
+  let journey: JourneyEntry[] = [];
+  let hasError = false;
+
+  try {
+    journey = await apiRequest<JourneyEntry[]>("/journey/");
+  } catch {
+    // Keep the public page available if the Journey API is temporarily unavailable.
+    hasError = true;
+  }
+
   return (
     <section id="journey" className="section-padding">
       <div className="container">
@@ -14,7 +34,7 @@ export default function Journey() {
         <div className="mt-12 max-w-3xl space-y-10">
           {journey.map((item) => (
             <article
-              key={item.title}
+              key={item.id}
               className="relative border-l-2 border-primary/30 pb-2 pl-8"
             >
               <span className="absolute -left-[9px] top-0 h-4 w-4 rounded-full border-4 border-white bg-primary" />
@@ -27,6 +47,18 @@ export default function Journey() {
               </p>
             </article>
           ))}
+
+          {hasError && (
+            <p className="text-sm text-muted-foreground">
+              Journey entries are temporarily unavailable. Please try again later.
+            </p>
+          )}
+
+          {!hasError && journey.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              Journey entries will be added soon.
+            </p>
+          )}
         </div>
       </div>
     </section>

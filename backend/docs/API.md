@@ -1,34 +1,43 @@
 # Backend API Reference
 
-Base URL during local development: `http://localhost:8000`
+Base URL during local development:
 
-All application endpoints use the `/api/v1` prefix unless noted. Interactive documentation is available at `/docs` and `/redoc`.
+`http://localhost:8000`
+
+All application endpoints use the `/api/v1` prefix unless noted.
+
+Interactive API documentation:
+
+- Swagger UI: `/docs`
+- ReDoc: `/redoc`
 
 ## Access levels
 
-- **Public**: no Bearer token required.
-- **Authenticated**: valid Supabase access token required.
-- **Admin**: valid token plus `app_metadata.role == "admin"` required.
+| Access | Requirement |
+|---|---|
+| Public | No Bearer token required |
+| Authenticated | Valid Supabase access token |
+| Admin | Valid token and `app_metadata.role == "admin"` |
 
-Protected endpoints must be authorized by the backend. Frontend navigation restrictions are not authorization.
+Backend authorization is required for protected operations. Frontend route restrictions are not a replacement for backend authorization.
 
 ## Root and health
 
 | Method | Path | Access | Description |
 |---|---|---|---|
-| GET | `/` | Public | API metadata |
+| GET | `/` | Public | API information |
 | GET | `/health` | Public | Health response |
 
 ## Authentication — `/api/v1/auth`
 
 | Method | Path | Access | Description |
 |---|---|---|---|
-| POST | `/login` | Public | Sign in administrator |
-| POST | `/refresh` | Public | Exchange refresh token for a new session |
-| GET | `/me` | Authenticated | Return current authenticated user |
-| POST | `/logout` | Authenticated | Sign out current user/session |
+| POST | `/login` | Public | Administrator login |
+| POST | `/refresh` | Public | Refresh the session |
+| GET | `/me` | Authenticated | Get current authenticated user |
+| POST | `/logout` | Authenticated | Sign out current session |
 
-Login body:
+Login example:
 
 ```json
 {
@@ -37,7 +46,7 @@ Login body:
 }
 ```
 
-Refresh body:
+Refresh example:
 
 ```json
 {
@@ -45,19 +54,23 @@ Refresh body:
 }
 ```
 
-The login service checks the trusted Supabase `app_metadata.role` before returning the session. The current-user endpoint requires `Authorization: Bearer <access_token>`.
+The login service checks the trusted Supabase `app_metadata.role` before returning the administrator session.
+
+Protected requests use:
+
+`Authorization: Bearer <access_token>`
 
 ## Projects — `/api/v1/projects`
 
 | Method | Path | Access | Description |
 |---|---|---|---|
-| GET | `/` | Public | List projects ordered by `display_order` |
+| GET | `/` | Public | List projects |
 | GET | `/{project_id}` | Public | Get one project |
 | POST | `/` | Admin | Create project |
 | PATCH | `/{project_id}` | Admin | Update project |
 | DELETE | `/{project_id}` | Admin | Delete project |
 
-Create body:
+Example create body:
 
 ```json
 {
@@ -72,43 +85,43 @@ Create body:
 }
 ```
 
-`title` is 1–150 characters and `description` must not be empty. `technologies` is a string array. The response includes the UUID and timestamps.
+Projects are ordered using `display_order`.
 
 ## Skills — `/api/v1/skills`
 
 | Method | Path | Access | Description |
 |---|---|---|---|
-| GET | `/` | Public | List skills ordered by `display_order` |
+| GET | `/` | Public | List skills |
 | GET | `/{skill_id}` | Public | Get one skill |
 | POST | `/` | Admin | Create skill |
 | PATCH | `/{skill_id}` | Admin | Update skill |
 | DELETE | `/{skill_id}` | Admin | Delete skill |
 
-Create body:
+Example create body:
 
 ```json
 {
   "name": "Python",
-  "category": "Backend",
+  "category": "Backend Development",
   "proficiency": 75,
   "icon": null,
   "display_order": 0
 }
 ```
 
-`name` and `category` are required. `proficiency` must be from 0 to 100.
+`proficiency` is from 0 to 100. Skills are ordered using `display_order`.
 
 ## Certificates — `/api/v1/certificates`
 
 | Method | Path | Access | Description |
 |---|---|---|---|
-| GET | `/` | Public | List certificates ordered by `display_order` |
+| GET | `/` | Public | List certificates |
 | GET | `/{certificate_id}` | Public | Get one certificate |
 | POST | `/` | Admin | Create certificate |
 | PATCH | `/{certificate_id}` | Admin | Update certificate |
 | DELETE | `/{certificate_id}` | Admin | Delete certificate |
 
-Create body:
+Example create body:
 
 ```json
 {
@@ -122,15 +135,54 @@ Create body:
 }
 ```
 
-`issue_date` is an optional ISO date (`YYYY-MM-DD`).
+`issue_date` is optional and uses the ISO date format `YYYY-MM-DD`.
+
+## Journey — `/api/v1/journey`
+
+| Method | Path | Access | Description |
+|---|---|---|---|
+| GET | `/` | Public | List journey entries |
+| GET | `/{journey_id}` | Public | Get one journey entry |
+| POST | `/` | Admin | Create journey entry |
+| PATCH | `/{journey_id}` | Admin | Update journey entry |
+| DELETE | `/{journey_id}` | Admin | Delete journey entry |
+
+Example create body:
+
+```json
+{
+  "period": "2026",
+  "title": "Third Year — BSIT",
+  "description": "Continuing my development as an IT student.",
+  "display_order": 0
+}
+```
+
+Journey fields:
+
+| Field | Description |
+|---|---|
+| `id` | UUID record identifier |
+| `period` | Timeline period |
+| `title` | Journey entry title |
+| `description` | Entry description |
+| `display_order` | Display ordering |
+| `created_at` | Creation timestamp |
+| `updated_at` | Last update timestamp |
+
+The database migration is located at:
+
+`backend/supabase/migrations/202611290001_create_journey_table.sql`
+
+The migration creates the `journey` table, enables RLS, and adds a public-read policy.
 
 ## Contact — `/api/v1/contact`
 
 | Method | Path | Access | Description |
 |---|---|---|---|
-| POST | `/` | Public | Save a contact submission |
+| POST | `/` | Public | Submit a contact message |
 
-Body:
+Example body:
 
 ```json
 {
@@ -141,22 +193,40 @@ Body:
 }
 ```
 
-The route inserts the submission into `contact_messages` and returns a success message with HTTP 201. It does not send an email. The current frontend Contact section does not yet call this endpoint.
+Validation limits:
+
+- Name: 1–100 characters.
+- Email: valid email address.
+- Subject: optional, maximum 200 characters.
+- Message: 1–10000 characters.
+
+The endpoint stores submissions in `contact_messages`. The service uses the server-side privileged Supabase client for the insert operation.
+
+A successful submission means the message was accepted and stored. It does not mean an email notification was sent. SMTP or an email notification service is not implemented.
 
 ## Messages — `/api/v1/messages`
 
-All routes require Admin access.
+All Messages endpoints require Admin access.
 
 | Method | Path | Description |
 |---|---|---|
 | GET | `/` | List messages |
-| GET | `/{message_id}` | Retrieve one message |
+| GET | `/{message_id}` | Get one message |
 | PATCH | `/{message_id}` | Update message status |
 | DELETE | `/{message_id}` | Delete message |
 
-Optional query parameter: `status=unread|read|replied|archived`.
+Optional list filter:
 
-Update body:
+`?status=unread`
+
+Supported statuses:
+
+- `unread`
+- `read`
+- `replied`
+- `archived`
+
+Example update body:
 
 ```json
 {
@@ -164,16 +234,24 @@ Update body:
 }
 ```
 
+The Messages implementation remains in:
+
+- `app/routes/messages.py`
+- `app/schemas/messages.py`
+- `app/services/message_service.py`
+
+The frontend email-reply action opens the visitor's email address in the user's default email application. It does not automatically send an email.
+
 ## Profile — `/api/v1/profile`
 
-Both routes require Admin access.
+Both endpoints require Admin access.
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/me` | Get or create the current administrator profile |
-| PATCH | `/me` | Update profile fields |
+| GET | `/me` | Get or create current administrator profile |
+| PATCH | `/me` | Update administrator profile |
 
-Update body:
+Example update body:
 
 ```json
 {
@@ -182,76 +260,60 @@ Update body:
 }
 ```
 
-Only fields supplied in the PATCH body are updated. `full_name` cannot be null.
+Only supplied fields are updated.
 
 ## Uploads — `/api/v1/uploads`
 
-All upload and delete endpoints require Admin access.
+All upload and delete operations require Admin access.
 
 ### Upload endpoints
 
-| Method | Path | Access | Description |
-|---|---|---|---|
-| POST | `/projects` | Admin | Upload a project image |
-| POST | `/certificates` | Admin | Upload a certificate image |
-| POST | `/avatars` | Admin | Upload an administrator profile avatar |
+| Method | Path | Description |
+|---|---|---|
+| POST | `/projects` | Upload project image |
+| POST | `/certificates` | Upload certificate image |
+| POST | `/avatars` | Upload administrator avatar |
 
-Uploads use `multipart/form-data` with a single file field named `file`.
+Uploads use `multipart/form-data` with a file field named `file`.
 
 ### Delete endpoints
 
-| Method | Path | Access | Description |
-|---|---|---|---|
-| DELETE | `/projects/{filename}` | Admin | Delete a project image |
-| DELETE | `/certificates/{filename}` | Admin | Delete a certificate image |
-| DELETE | `/avatars/{filename}` | Admin | Delete an avatar image |
+| Method | Path | Description |
+|---|---|---|
+| DELETE | `/{file_path:path}` | Delete a project image; path must begin with `projects/` |
+| DELETE | `/certificates/{file_path:path}` | Delete a certificate image |
+| DELETE | `/avatars/{file_path:path}` | Delete an avatar image |
 
-The project deletion route is registered as `DELETE /uploads/{file_path:path}` and expects a path beginning with `projects/`. Certificate and avatar deletion routes explicitly use their respective folder prefixes.
-
-Examples:
+Example paths:
 
 ```text
 DELETE /api/v1/uploads/projects/example.webp
-DELETE /api/v1/uploads/certificates/example.png
-DELETE /api/v1/uploads/avatars/example.jpg
+DELETE /api/v1/uploads/certificates/certificates/example.png
+DELETE /api/v1/uploads/avatars/avatars/example.jpg
 ```
+
+The certificate and avatar deletion paths include their designated folder prefix. Check the actual stored Storage path when constructing delete requests.
 
 ### Image validation
 
-All three upload types use the same validation rules:
+The upload service applies these controls:
 
-- Accepted extensions: `.jpg`, `.jpeg`, `.png`, `.webp`.
-- Declared MIME type must match the file extension.
-- Actual binary image signature is checked.
-- Maximum accepted file size: 5 MiB (5 × 1024 × 1024 bytes).
-- Empty files and invalid image content are rejected.
-- Filenames are generated using UUID values rather than trusting the uploaded filename.
+- JPG/JPEG, PNG, and WebP extensions are accepted.
+- Declared MIME type is checked against the extension.
+- Actual image binary signatures are checked.
+- Maximum file size is 5 MiB.
+- Empty or invalid image files are rejected.
+- UUID filenames are generated instead of trusting uploaded filenames.
 
 ### Supabase Storage buckets
 
-| Image type | Bucket | Storage folder |
+| Image type | Bucket | Folder |
 |---|---|---|
 | Project | `portfolio-projects` | `projects/` |
 | Certificate | `portfolio-certificates` | `certificates/` |
 | Avatar | `portfolio-avatars` | `avatars/` |
 
-Successful upload response:
-
-```json
-{
-  "image_url": "https://your-project.supabase.co/storage/v1/object/public/portfolio-projects/projects/example.webp",
-  "path": "projects/example.webp"
-}
-```
-
-The response includes:
-
-- `image_url`: public URL used to display the image.
-- `path`: Storage path used when deleting the image.
-
-The upload service uses the privileged Supabase client. Configure public-read access on the respective buckets if images need to be displayed without authentication. Upload and deletion operations remain protected by backend Admin authorization.
-
-Deletion routes restrict the supplied path to a single filename inside the appropriate folder. They do not allow deletion outside their designated folder.
+Successful uploads return an image URL and Storage path. Public bucket access may be required to display images without authentication. Upload and delete operations remain protected by backend authorization.
 
 ## Common response codes
 
@@ -259,15 +321,15 @@ Deletion routes restrict the supplied path to a single filename inside the appro
 |---|---|
 | 200 | Successful request |
 | 201 | Resource created |
-| 204 | Successful deletion; no response body |
+| 204 | Successful deletion |
 | 400 | Invalid request or Storage path |
 | 401 | Missing or invalid authentication |
 | 403 | Admin role required |
 | 404 | Resource not found |
-| 413 | Image exceeds size limit |
+| 413 | File exceeds size limit |
 | 415 | Unsupported or invalid image |
 | 422 | Request validation error |
 | 502 | Supabase Storage operation failed |
 | 503 | Required privileged Supabase key unavailable |
 
-Exact errors can also depend on Supabase responses and FastAPI validation.
+Exact error responses may depend on FastAPI validation and Supabase responses. Consult the live OpenAPI documentation for the current schemas.

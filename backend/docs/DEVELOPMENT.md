@@ -4,9 +4,13 @@
 
 - Python 3
 - pip
-- A Supabase project configured for Authentication, PostgreSQL, and Storage
 - Git
-- Node.js is not required to run the backend independently
+- A Supabase project
+- Supabase Auth configuration
+- Required PostgreSQL tables and policies
+- Required Storage buckets
+
+Node.js is not required to run the backend independently.
 
 ## Backend setup
 
@@ -14,10 +18,8 @@ From the repository root:
 
 ```bash
 cd backend
-
 python3 -m venv venv
 source venv/bin/activate
-
 pip install -r requirements.txt
 ```
 
@@ -35,25 +37,23 @@ API_PREFIX=/api/v1
 CORS_ORIGINS=http://localhost:3000
 
 SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=your_publishable_key
+SUPABASE_ANON_KEY=your_public_key
 SUPABASE_SERVICE_ROLE_KEY=your_server_secret_key
 ```
 
 Use the actual values from your Supabase project.
 
-The Supabase URL and public/publishable key are required by the application settings. The service-role key is optional during startup but required for privileged database and Storage operations.
+The Supabase URL and public key are required by the application settings. The service-role key is required for privileged database and Storage operations.
 
-Never commit `.env` or share its secret values.
+Never commit `.env` or expose its secret values.
 
 ## Dependencies
 
-Install the packages declared in `requirements.txt`.
+Install dependencies declared in `requirements.txt`.
 
-The backend uses FastAPI and Pydantic for API handling and validation, together with the configured Supabase Python client.
+The backend uses FastAPI, Pydantic, and the Supabase Python client. `python-multipart` is required for multipart image uploads.
 
-`python-multipart` is required for multipart image upload endpoints.
-
-Do not install packages individually unless a new dependency is actually needed. Update `requirements.txt` when adding a project dependency.
+When adding a dependency, update `requirements.txt`. Avoid installing packages individually without recording the dependency.
 
 ## Run the backend
 
@@ -63,7 +63,7 @@ From `backend/`, with the virtual environment activated:
 uvicorn app.main:app --reload
 ```
 
-The development server normally runs at:
+Local development address:
 
 `http://localhost:8000`
 
@@ -71,19 +71,13 @@ Available endpoints:
 
 - Swagger UI: http://localhost:8000/docs
 - ReDoc: http://localhost:8000/redoc
-- Health check: http://localhost:8000/health
-
-To bind locally to a specific address and port:
-
-```bash
-uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
+- Health: http://localhost:8000/health
 
 ## Backend organization
 
 Feature-specific code belongs in `app/features/`.
 
-Each feature should keep its responsibilities separated:
+Each feature should separate:
 
 - `routes.py`: HTTP routes and request handling.
 - `schemas.py`: Pydantic request and response models.
@@ -94,47 +88,66 @@ Shared code belongs in:
 - `app/core/`: configuration, Supabase clients, and security utilities.
 - `app/dependencies/`: reusable FastAPI dependencies.
 
-The Messages implementation remains in:
+Messages remains in:
 
 - `app/routes/messages.py`
 - `app/schemas/messages.py`
 - `app/services/message_service.py`
 
-Preserve its existing organization unless a dedicated Messages refactor is explicitly planned.
+Preserve its existing organization unless a dedicated refactor is planned.
 
 Register new feature routers in `app/main.py` under the configured API prefix.
 
 ## Supabase prerequisites
 
-The backend expects the following database tables:
+The application expects these tables:
 
 - `projects`
 - `skills`
 - `certificates`
+- `journey`
 - `contact_messages`
 - `profiles`
 
-The database schema must match the models and queries used by the application. Database migrations and SQL schema definitions are not included in this project snapshot.
+The database schema and RLS policies must match the application services.
+
+### Journey migration
+
+The Journey migration is:
+
+`supabase/migrations/202611290001_create_journey_table.sql`
+
+It creates the `public.journey` table with:
+
+- UUID primary key.
+- `period`, `title`, and `description`.
+- `display_order`.
+- `created_at` and `updated_at`.
+- Row Level Security.
+- Public SELECT policy for anonymous and authenticated users.
+- Updated timestamp trigger.
+
+Apply the migration to the intended Supabase project before using the Journey endpoints.
 
 ### Storage buckets
 
-Create and configure these buckets in Supabase Storage:
+Create and configure:
 
 | Bucket | Purpose |
 |---|---|
 | `portfolio-projects` | Project images |
 | `portfolio-certificates` | Certificate images |
-| `portfolio-avatars` | Administrator profile avatars |
+| `portfolio-avatars` | Administrator avatars |
 
-The upload feature creates UUID-based filenames under the corresponding `projects/`, `certificates/`, or `avatars/` folder.
+The upload service generates UUID filenames in the corresponding `projects/`, `certificates/`, and `avatars/` folders.
 
-Configure public-read access if the returned image URLs must be displayed without authentication. Upload and deletion operations still require administrator authorization through the backend.
+Configure public-read access if images need to be displayed without authentication. Upload and delete operations remain protected by backend administrator authorization.
 
 ## Frontend integration
 
 Run the frontend separately.
 
-Configure the frontend environment:
+Frontend environment:
 
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
@@ -142,13 +155,23 @@ NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
 
 The backend CORS configuration must allow the frontend origin. The default development origin is `http://localhost:3000`.
 
+Current public integrations include:
+
+- Projects
+- Skills
+- Certificates
+- Journey
+- Contact form submission
+
+Admin integrations include content management, Messages, and Profile.
+
 ## Verification workflow
 
-Use focused checks while developing:
+Use focused checks while developing.
 
 ### 1. Python compilation
 
-From `backend/` with the virtual environment activated:
+From `backend/`:
 
 ```bash
 python -m compileall -q app
@@ -184,25 +207,25 @@ curl -i http://127.0.0.1:8000/health
 
 When Supabase credentials and test data are available, verify:
 
-- Public project, skill, and certificate reads.
+- Public project, skill, certificate, and Journey reads.
 - Administrator login and current-user retrieval.
 - Administrator CRUD operations.
-- Contact submission.
+- Contact submission and database insertion.
 - Administrator profile retrieval and updates.
-- Message listing and status updates.
-- Project, certificate, and avatar image uploads and deletions.
+- Message listing, status updates, and deletion.
+- Project, certificate, and avatar uploads and deletions.
 
 Use test records and test images. Avoid modifying production data during development checks.
 
-There is no automated test suite included in the current backend snapshot. Manual checks must not be described as automated test coverage.
+There is no complete automated backend test suite documented in the current project.
 
 ## Development practices
 
-- Preserve existing API paths, methods, schemas, and response contracts unless an API change is intentional.
+- Preserve existing API paths, methods, schemas, and response contracts unless a change is intentional.
 - Keep route handlers focused on HTTP concerns.
-- Keep feature-specific operations inside their feature services.
-- Reuse shared authentication dependencies.
-- Protect privileged operations with `get_current_admin`.
+- Keep feature operations inside their services.
+- Reuse authentication dependencies.
+- Protect privileged operations with administrator authorization.
 - Keep credentials and tokens out of source code and logs.
 - Avoid unnecessary changes to unrelated features.
-- Update the relevant backend documentation when implementation details change.
+- Update the relevant documentation when implementation details change.

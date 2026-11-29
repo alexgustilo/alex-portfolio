@@ -1,7 +1,6 @@
-
 # Alex Portfolio — Backend
 
-FastAPI REST API for the Alex Portfolio application. It handles administrator authentication, portfolio content records, contact submissions, message management, profile data, and project-image storage.
+FastAPI REST API for the Alex Portfolio application. It handles administrator authentication, portfolio content, contact submissions, message management, profile data, and image storage.
 
 ## Technology
 
@@ -12,28 +11,42 @@ FastAPI REST API for the Alex Portfolio application. It handles administrator au
 | Uvicorn | ASGI development server |
 | Pydantic / Pydantic Settings | Validation and configuration |
 | Supabase Auth | Administrator authentication |
-| Supabase PostgreSQL | Application data |
-| Supabase Storage | Project and certificate image files |
-| `python-multipart` | Multipart file upload parsing |
+| Supabase PostgreSQL | Application database |
+| Supabase Storage | Portfolio image storage |
+| python-multipart | Multipart file upload parsing |
 
-See `requirements.txt` for the installed dependency list.
+See `requirements.txt` for the dependency list.
 
-## Features in the current code
+## Features
 
-### Public endpoints
-- Health and API information.
-- Read projects, skills, and certificates.
-- Submit a contact message to `contact_messages`.
+### Public API
 
-### Administrator endpoints
+- Read projects, skills, certificates, and journey entries.
+- Submit contact messages.
+- Root API information and health check.
+
+### Administrator API
+
 - Login, refresh, current-user lookup, and logout.
-- Create, read, update, and delete projects, skills, and certificates.
-- Read, update status, and delete contact messages.
-- Read and update the administrator profile.
-- Upload and delete project images in the `portfolio-projects` bucket.
-- Upload and delete certificate images in the `portfolio-certificates` bucket.
+- Project CRUD.
+- Skill CRUD.
+- Certificate CRUD.
+- Journey CRUD.
+- View, update status, and delete contact messages.
+- Retrieve and update administrator profile.
+- Upload and delete project images.
+- Upload and delete certificate images.
+- Upload and delete administrator avatar images.
 
-Contact submissions are stored in the database. No SMTP/email notification service is implemented.
+Contact submissions are stored in the `contact_messages` table. Email notifications and automatic email sending are not implemented.
+
+### Journey
+
+Journey records are stored in the Supabase `journey` table. The feature supports public listing and detail retrieval, plus administrator create, update, and delete operations.
+
+Migration:
+
+`supabase/migrations/202611290001_create_journey_table.sql`
 
 ## Project structure
 
@@ -46,47 +59,47 @@ backend/
 │   │   └── supabase.py
 │   ├── dependencies/
 │   │   └── auth.py
+│   ├── features/
+│   │   ├── auth/
+│   │   ├── certificates/
+│   │   ├── contact/
+│   │   ├── journey/
+│   │   ├── profile/
+│   │   ├── projects/
+│   │   ├── skills/
+│   │   └── uploads/
 │   ├── routes/
-│   │   ├── auth.py
-│   │   ├── certificates.py
-│   │   ├── contact.py
-│   │   ├── messages.py
-│   │   ├── profile.py
-│   │   ├── projects.py
-│   │   ├── skills.py
-│   │   └── uploads.py
+│   │   └── messages.py
 │   ├── schemas/
-│   │   ├── auth.py
-│   │   ├── certificates.py
-│   │   ├── contact.py
-│   │   ├── messages.py
-│   │   ├── profile.py
-│   │   ├── projects.py
-│   │   ├── skills.py
-│   │   └── uploads.py
+│   │   └── messages.py
 │   ├── services/
-│   │   ├── auth_service.py
-│   │   ├── certificate_service.py
-│   │   ├── contact_service.py
-│   │   ├── message_service.py
-│   │   ├── profile_service.py
-│   │   ├── project_service.py
-│   │   ├── skill_service.py
-│   │   └── upload_service.py
+│   │   └── message_service.py
 │   └── main.py
 ├── docs/
+│   ├── API.md
+│   ├── ARCHITECTURE.md
+│   ├── DEVELOPMENT.md
+│   └── SECURITY.md
+├── supabase/
+│   └── migrations/
 ├── requirements.txt
 └── README.md
 ```
+
+Feature modules generally contain `routes.py`, `schemas.py`, and `service.py`. Messages intentionally retains its existing organization under `routes/`, `schemas/`, and `services/`.
 
 ## Requirements
 
 - Python 3
 - pip
-- A Supabase project with the required tables and Auth configuration
-- A `portfolio-projects` Storage bucket for project-image upload
+- A Supabase project
+- Supabase Auth configuration
+- Required PostgreSQL tables and policies
+- Required Supabase Storage buckets
 
 ## Local setup
+
+From the repository root:
 
 ```bash
 cd backend
@@ -95,7 +108,7 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Create `backend/.env` with the required settings:
+Create `backend/.env`:
 
 ```env
 APP_NAME="Alex Portfolio API"
@@ -105,19 +118,22 @@ API_PREFIX=/api/v1
 CORS_ORIGINS=http://localhost:3000
 
 SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=your_supabase_publishable_key
+SUPABASE_ANON_KEY=your_supabase_public_key
 SUPABASE_SERVICE_ROLE_KEY=your_server_secret_key
 ```
 
-`SUPABASE_URL` and `SUPABASE_ANON_KEY` are required by the settings model. `SUPABASE_SERVICE_ROLE_KEY` is optional at startup but required for privileged operations (admin database access and Storage upload/delete). Keep `.env` private and never commit real credentials.
+`SUPABASE_URL` and `SUPABASE_ANON_KEY` are required by the settings model. `SUPABASE_SERVICE_ROLE_KEY` is required for privileged database and Storage operations.
 
-Start the server:
+Never expose the service-role key in frontend code or commit real credentials.
+
+Start the backend:
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
 Local endpoints:
+
 - API root: http://localhost:8000/
 - Health: http://localhost:8000/health
 - Swagger: http://localhost:8000/docs
@@ -125,26 +141,28 @@ Local endpoints:
 
 ## Documentation
 
-- [API reference](docs/API.md)
+- [API Reference](docs/API.md)
 - [Architecture](docs/ARCHITECTURE.md)
-- [Development](docs/DEVELOPMENT.md)
-- [Security](docs/SECURITY.md)
+- [Development Guide](docs/DEVELOPMENT.md)
+- [Security Notes](docs/SECURITY.md)
 
 ## Implementation and verification status
 
-| Area | Implementation | Verification note |
+| Area | Status | Notes |
 |---|---|---|
-| FastAPI app and CORS | Implemented | Runtime behavior depends on environment |
-| Supabase clients | Implemented | Requires valid project configuration |
-| Admin authentication | Implemented | Manually exercised in development; repeat before release |
-| Public project/skill/certificate reads | Implemented | Database contents/configuration determine results |
-| Admin CRUD routes | Implemented | Exercise each operation against the target database |
-| Contact message insert | Implemented | No email notification |
-| Message and profile routes | Implemented | Require admin role and database schema |
-| Project image upload/delete | Implemented | Requires `portfolio-projects` bucket and service key |
-| Certificate image upload/delete | Implemented | Requires `portfolio-certificates` bucket and service key |
-| Profile avatar upload | Not implemented | No avatar upload route or Storage service exists |
-| Automated test suite | Not included in this snapshot | Not verified |
-| Production deployment | Not verified | Not deployed by this snapshot |
+| FastAPI application | Implemented | Routers registered in `main.py` |
+| Supabase clients | Implemented | Public and privileged clients |
+| Administrator authentication | Implemented | Supabase Auth and admin-role checks |
+| Projects API | Implemented | Public reads and admin CRUD |
+| Skills API | Implemented | Public reads and admin CRUD |
+| Certificates API | Implemented | Public reads and admin CRUD |
+| Journey API | Implemented | Public reads and admin CRUD |
+| Contact API | Implemented | Public submissions stored in database |
+| Messages API | Implemented | Admin message management |
+| Profile API | Implemented | Admin profile retrieval and updates |
+| Image uploads | Implemented | Projects, certificates, and avatars |
+| Email notifications | Not implemented | Contact messages are stored only |
+| Automated backend test suite | Not verified | No complete automated suite documented |
+| Production deployment | Not verified | Deployment readiness still requires review |
 
-The project-image upload and admin login/dashboard flows were manually exercised during development. This is not a substitute for a complete automated or release test suite.
+Python compilation, application import, and API route registration were checked during development. These checks do not replace complete integration, security, and production testing.

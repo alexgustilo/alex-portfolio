@@ -1,117 +1,167 @@
 # Frontend Architecture
 
+## Overview
+
+The frontend uses Next.js App Router, TypeScript, React, and Tailwind CSS.
+
+The application is divided into the public portfolio, protected Admin pages, shared components, and reusable libraries.
+
 ## Application structure
 
-The frontend uses Next.js App Router with TypeScript, React, and Tailwind CSS.
-
-- `src/app`: route entry points, layouts, and global styles.
-- `src/app/(public)`: public portfolio route group. The route group does not change the URL.
-- `src/app/admin`: administrator login and protected management routes.
-- `src/components/public/layout`: public navbar and footer.
-- `src/components/public/sections`: public portfolio sections.
-- `src/components/admin/layout`: administrator header and sidebar.
-- `src/components/shared`: reusable components shared across the application.
-- `src/features`: feature-specific components, services, and types.
-- `src/lib/api.ts`: shared FastAPI HTTP client and session-token helpers.
-- `src/lib/auth.ts`: administrator authentication helpers.
-- `src/lib/data.ts`: static public portfolio content.
-- `src/hooks` and `src/types`: shared organization areas for future use.
-
-The Dashboard is the first feature organized using the feature-based structure. Other Admin pages are still being maintained in their existing route locations while their refactoring is pending.
+| Directory | Responsibility |
+|---|---|
+| `src/app` | Routes, layouts, and global styles |
+| `src/app/(public)` | Public portfolio route group |
+| `src/app/admin` | Admin login and protected management routes |
+| `src/components/public/layout` | Public navigation and footer |
+| `src/components/public/sections` | Public portfolio sections |
+| `src/components/admin/layout` | Admin header and sidebar |
+| `src/components/shared` | Shared reusable components |
+| `src/features` | Feature-based components, services, and types |
+| `src/lib/api.ts` | Shared FastAPI HTTP client |
+| `src/lib/auth.ts` | Authentication helpers |
+| `src/lib/data.ts` | Frontend-managed presentation data |
+| `src/hooks` | Shared React hooks |
+| `src/types` | Shared TypeScript types |
 
 ## Routes
 
-- `/`: public one-page portfolio.
-- `/admin/login`: administrator login.
-- `/admin/dashboard`: protected dashboard.
-- `/admin/projects`: protected project management.
-- `/admin/skills`: protected skills management.
-- `/admin/certificates`: protected certificate management.
-- `/admin/profile`: protected administrator profile.
+### Public
 
-The Messages management interface is deferred. The Dashboard still requests the unread-message count through the existing API endpoint.
+- `/`: public one-page portfolio.
+
+The public route is organized under `src/app/(public)/`. The route group does not change the URL.
+
+### Admin
+
+- `/admin/login`
+- `/admin/dashboard`
+- `/admin/projects`
+- `/admin/skills`
+- `/admin/certificates`
+- `/admin/journey`
+- `/admin/messages`
+- `/admin/profile`
+
+Protected Admin pages are organized under `src/app/admin/(protected)/`.
 
 ## Feature-based Dashboard structure
 
-The Dashboard feature is organized as follows:
+The Dashboard is organized under:
 
 ```text
 src/features/dashboard/
 ├── components/
-│   ├── dashboard-header.tsx
-│   ├── dashboard-overview.tsx
-│   └── dashboard-stat-card.tsx
 ├── services/
-│   └── dashboard-service.ts
 └── types/
-    └── dashboard.ts
 ```
 
 Responsibilities:
 
-- `components`: Dashboard presentation and reusable UI.
-- `services`: Dashboard API requests and data preparation.
-- `types`: TypeScript interfaces used by the feature.
-- `app/admin/(protected)/dashboard/page.tsx`: composes the feature components and manages page-level loading state.
+- `components/`: Dashboard presentation and reusable UI.
+- `services/`: Dashboard API requests and data preparation.
+- `types/`: Dashboard TypeScript interfaces.
+- `app/admin/(protected)/dashboard/page.tsx`: page-level composition and state.
 
-This structure keeps feature-specific code together and reduces the amount of implementation logic inside route pages.
+Other Admin pages currently remain in their route-level implementations.
 
 ## Data flow
 
-### Public website
+### Public content
 
-Current public section flow:
+The public API-managed sections use this flow:
 
-`Next.js public page/components → src/lib/data.ts`
+```text
+Next.js public section
+        |
+        v
+Frontend API helper
+        |
+        v
+FastAPI public endpoint
+        |
+        v
+Supabase database
+```
 
-The public sections currently use local/static portfolio data. They do not fetch projects, skills, or certificates from FastAPI.
+Current public API integrations:
 
-The Contact section currently uses a mail link rather than submitting a contact form to the backend.
+| Section | Endpoint |
+|---|---|
+| Skills | `GET /skills/` |
+| Projects | `GET /projects/` |
+| Certificates | `GET /certificates/` |
+| Journey | `GET /journey/` |
+| Contact | `POST /contact/` |
 
-### Admin
+Hero and About presentation content remains frontend-managed.
 
-General API flow:
+### Admin content
 
-`Admin page or feature service → src/lib/api.ts → FastAPI REST API → Supabase`
+The Admin data flow is:
 
-The frontend sends Bearer access tokens for authenticated requests. FastAPI remains responsible for validating authentication and enforcing authorization.
+```text
+Admin page
+    |
+    v
+src/lib/api.ts
+    |
+    v
+FastAPI protected endpoint
+    |
+    v
+Supabase
+```
 
-The Dashboard service retrieves:
-
-- Projects
-- Certificates
-- Technical skills
-- Unread message count
-- Administrator profile
-
-Each Dashboard request is handled independently so a failed request does not prevent the other available statistics from loading.
+Protected requests include the access token in the Bearer Authorization header. FastAPI validates the token and checks administrator permissions.
 
 ### Image uploads
 
-`Admin form → multipart request → FastAPI upload route → Supabase Storage`
+```text
+Admin form
+    |
+    v
+multipart/form-data request
+    |
+    v
+FastAPI upload route
+    |
+    v
+Supabase Storage
+```
 
-Current storage buckets include:
+Storage buckets:
 
-- `portfolio-projects`: project images.
-- `portfolio-certificates`: certificate images.
-- `portfolio-avatars`: administrator profile avatars.
+- `portfolio-projects`
+- `portfolio-certificates`
+- `portfolio-avatars`
 
-The backend validates uploaded images and handles Storage operations. The frontend uses the returned public URL and storage path where applicable.
+The backend validates images and performs privileged Storage operations.
+
+## Contact and Messages flow
+
+The public Contact form submits visitor details to `POST /contact/`.
+
+The backend stores submissions in the `contact_messages` table. The Admin Messages page retrieves and manages those submissions through the protected Messages API.
+
+The current contact workflow stores messages but does not implement automatic email notifications. Reply by Email opens an email draft in the visitor's email address.
 
 ## Session handling
 
-`src/lib/api.ts` manages browser session tokens and attaches the access token to API requests.
+`src/lib/api.ts` manages session tokens and attaches the access token to protected API requests.
 
 `src/lib/auth.ts` provides login, refresh, current-user, and logout helpers.
 
-The protected Admin layout performs a client-side current-user check and verifies the administrator role. This is not server-side route protection. Backend authorization must remain enforced independently.
+The protected Admin layout performs a client-side session and role check. Backend authorization remains the actual security boundary.
 
 ## Configuration
 
-The frontend reads `NEXT_PUBLIC_API_URL`.
+The frontend reads:
 
-The local default is:
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+```
 
-`http://localhost:8000/api/v1`
+The API helper uses the local backend URL as a fallback when the environment variable is absent.
 
-Do not place Supabase service-role credentials, backend secrets, or other private credentials in frontend environment variables.
+Never put Supabase service-role credentials or private backend secrets in frontend environment variables.

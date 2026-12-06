@@ -6,7 +6,7 @@ from app.features.auth.routes import router as auth_router
 from app.features.certificates.routes import router as certificates_router
 from app.features.contact.routes import router as contact_router
 from app.features.journey.routes import router as journey_router
-from app.routes.messages import router as messages_router
+from app.features.messages.routes import router as messages_router
 from app.features.profile.routes import router as profile_router
 from app.features.projects.routes import router as projects_router
 from app.features.skills.routes import router as skills_router

@@ -20,9 +20,6 @@ The application is divided into the public portfolio, protected Admin pages, sha
 | `src/features` | Feature-based components, services, and types |
 | `src/lib/api.ts` | Shared FastAPI HTTP client |
 | `src/lib/auth.ts` | Authentication helpers |
-| `src/lib/data.ts` | Frontend-managed presentation data |
-| `src/hooks` | Shared React hooks |
-| `src/types` | Shared TypeScript types |
 
 ## Routes
 

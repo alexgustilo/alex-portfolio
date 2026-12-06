@@ -87,19 +87,15 @@ alex-portfolio/
 │   │   │   └── admin/
 │   │   ├── components/
 │   │   ├── features/
-│   │   ├── hooks/
-│   │   ├── lib/
-│   │   └── types/
+│   │   └── lib/
 │   ├── docs/
 │   ├── public/
 │   └── README.md
 └── backend/
     ├── app/
     │   ├── core/
-    │   ├── features/
-    │   ├── routes/
-    │   ├── schemas/
-    │   └── services/
+    │   ├── dependencies/
+    │   └── features/
     ├── docs/
     ├── supabase/
     │   └── migrations/
@@ -108,7 +104,7 @@ alex-portfolio/
 
 The frontend separates public and protected Admin routes. The Dashboard uses a feature-based structure.
 
-The backend organizes most application features into feature modules. The existing Messages implementation remains in its established routes, schemas, and services locations.
+The backend organizes application functionality into feature modules under `backend/app/features/`, including Messages.
 
 ## Getting Started
 

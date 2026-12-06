@@ -6,7 +6,7 @@ The backend is a FastAPI application organized around feature-based modules.
 
 Each feature generally contains route handlers, Pydantic schemas, and service functions. Shared infrastructure is maintained in `core/` and `dependencies/`.
 
-The Messages implementation intentionally remains in its original `routes/`, `schemas/`, and `services/` packages.
+The Messages implementation is organized under `features/messages/`, following the same structure as the other backend features.
 
 ## Project structure
 
@@ -24,16 +24,11 @@ backend/
 │   │   ├── certificates/
 │   │   ├── contact/
 │   │   ├── journey/
+│   │   ├── messages/
 │   │   ├── profile/
 │   │   ├── projects/
 │   │   ├── skills/
 │   │   └── uploads/
-│   ├── routes/
-│   │   └── messages.py
-│   ├── schemas/
-│   │   └── messages.py
-│   ├── services/
-│   │   └── message_service.py
 │   └── main.py
 ├── docs/
 ├── supabase/
@@ -66,15 +61,15 @@ A typical feature separates responsibilities:
 
 ## Messages module
 
-Messages retains its existing structure:
+Messages follows the standard feature structure:
 
-- `routes/messages.py`: API endpoints.
-- `schemas/messages.py`: request and response schemas.
-- `services/message_service.py`: message database operations.
+- `features/messages/routes.py`: API endpoints.
+- `features/messages/schemas.py`: request and response schemas.
+- `features/messages/service.py`: message database operations.
 
-The Messages router is registered directly by `main.py`.
+The Messages router is registered in `main.py`.
 
-The implementation supports listing, retrieving, updating status, and deleting messages. It is not necessary to move this module as part of ordinary feature development.
+The implementation supports listing, retrieving, updating status, and deleting messages.
 
 ## Request flow
 

@@ -64,16 +64,11 @@ backend/
 │   │   ├── certificates/
 │   │   ├── contact/
 │   │   ├── journey/
+│   │   ├── messages/
 │   │   ├── profile/
 │   │   ├── projects/
 │   │   ├── skills/
 │   │   └── uploads/
-│   ├── routes/
-│   │   └── messages.py
-│   ├── schemas/
-│   │   └── messages.py
-│   ├── services/
-│   │   └── message_service.py
 │   └── main.py
 ├── docs/
 │   ├── API.md
@@ -86,7 +81,7 @@ backend/
 └── README.md
 ```
 
-Feature modules generally contain `routes.py`, `schemas.py`, and `service.py`. Messages intentionally retains its existing organization under `routes/`, `schemas/`, and `services/`.
+Feature modules generally contain `routes.py`, `schemas.py`, and `service.py`. All application features, including Messages, are organized under `app/features/`.
 
 ## Requirements
 

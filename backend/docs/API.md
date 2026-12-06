@@ -234,11 +234,11 @@ Example update body:
 }
 ```
 
-The Messages implementation remains in:
+The Messages implementation is organized under:
 
-- `app/routes/messages.py`
-- `app/schemas/messages.py`
-- `app/services/message_service.py`
+- `app/features/messages/routes.py`
+- `app/features/messages/schemas.py`
+- `app/features/messages/service.py`
 
 The frontend email-reply action opens the visitor's email address in the user's default email application. It does not automatically send an email.
 

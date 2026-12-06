@@ -88,13 +88,13 @@ Shared code belongs in:
 - `app/core/`: configuration, Supabase clients, and security utilities.
 - `app/dependencies/`: reusable FastAPI dependencies.
 
-Messages remains in:
+Messages is organized under:
 
-- `app/routes/messages.py`
-- `app/schemas/messages.py`
-- `app/services/message_service.py`
+- `app/features/messages/routes.py`
+- `app/features/messages/schemas.py`
+- `app/features/messages/service.py`
 
-Preserve its existing organization unless a dedicated refactor is planned.
+Follow this feature structure when maintaining or extending Messages functionality.
 
 Register new feature routers in `app/main.py` under the configured API prefix.
 

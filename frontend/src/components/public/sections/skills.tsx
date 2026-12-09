@@ -48,9 +48,9 @@ export default async function Skills() {
     <section id="skills" className="section-padding bg-muted">
       <div className="container">
         <SectionHeading
-          label="02 / MY SKILLS"
-          title="Technologies I work with."
-          description="Tools and technologies I have explored and used throughout my development journey."
+          label="02 / TECHNICAL SKILLS"
+          title="Technologies behind my work."
+          description="A growing collection of technologies I use to build web applications, work with backend services, and manage data."
         />
 
         <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">

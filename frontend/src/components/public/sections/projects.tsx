@@ -1,4 +1,3 @@
-import SectionHeading from "@/components/shared/section-heading";
 import { apiRequest } from "@/lib/api";
 
 interface Project {
@@ -28,96 +27,78 @@ export default async function Projects() {
   return (
     <section id="projects" className="section-padding">
       <div className="container">
-        <SectionHeading
-          label="03 / SELECTED WORK"
-          title="Projects I have worked on."
-          description="A collection of applications and projects that represent my learning and development experience."
-        />
+        <div className="projects-heading">
+          <p className="section-label">FEATURED PROJECTS</p>
+          <h2 className="section-title">
+            Selected work, built end to end.
+          </h2>
+        </div>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-2">
-          {projects.map((project, index) => {
-            const number = String(index + 1).padStart(2, "0");
-
-            return (
-              <article
-                key={project.id}
-                className="portfolio-card overflow-hidden"
-              >
-                <div className="relative flex aspect-[16/7] items-center justify-center overflow-hidden bg-gradient-to-br from-purple-100 via-indigo-50 to-blue-100">
+        <div className="projects-list">
+          {projects.map((project, index) => (
+            <article key={project.id} className="project-row">
+              <div className="project-preview">
+<div className="project-image">
                   {project.image_url ? (
                     <img
                       src={project.image_url}
-                      alt={`${project.title} project preview`}
-                      className="h-full w-full object-cover"
+                      alt={`${project.title} application preview`}
                     />
                   ) : (
-                    <span className="text-5xl font-extrabold tracking-widest text-primary/30">
-                      {number}
-                    </span>
+                    <div className="project-image-placeholder">
+                      <span>
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                    </div>
                   )}
                 </div>
+              </div>
 
-                <div className="p-7 sm:p-9">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                      {project.featured ? "Featured Project" : "Selected Project"}
-                    </span>
+              <div className="project-content">
+                <p className="project-category">
+                  {project.featured ? "FEATURED PROJECT" : "SELECTED PROJECT"}
+                </p>
 
-                    <span className="text-xs text-muted-foreground">
-                      Project {number}
-                    </span>
+                <h3>{project.title}</h3>
+
+                <p className="project-description">
+                  {project.description}
+                </p>
+
+                {project.technologies.length > 0 && (
+                  <div className="project-technologies">
+                    {project.technologies.map((technology) => (
+                      <span key={technology}>{technology}</span>
+                    ))}
                   </div>
+                )}
 
-                  <h3 className="mt-5 text-2xl font-bold">
-                    {project.title}
-                  </h3>
+                {(project.live_url || project.github_url) && (
+                  <div className="project-links">
+                    {project.live_url && (
+                      <a
+                        href={project.live_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Live demo ↗
+                      </a>
+                    )}
 
-                  <p className="mt-4 leading-7 text-muted-foreground">
-                    {project.description}
-                  </p>
-
-                  {project.technologies.length > 0 && (
-                    <div className="mt-6 flex flex-wrap gap-2">
-                      {project.technologies.map((technology) => (
-                        <span
-                          key={technology}
-                          className="rounded-full bg-muted px-3 py-2 text-xs font-medium text-muted-foreground"
-                        >
-                          {technology}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  {(project.live_url || project.github_url) && (
-                    <div className="mt-7 flex flex-wrap gap-4">
-                      {project.live_url && (
-                        <a
-                          href={project.live_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-sm font-semibold text-primary transition-opacity hover:opacity-70"
-                        >
-                          View Project ↗
-                        </a>
-                      )}
-
-                      {project.github_url && (
-                        <a
-                          href={project.github_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-sm font-semibold text-primary transition-opacity hover:opacity-70"
-                        >
-                          Source Code ↗
-                        </a>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </article>
-            );
-          })}
+                    {project.github_url && (
+                      <a
+                        href={project.github_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        GitHub ↗
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+            </article>
+          ))}
         </div>
 
         {hasError && (

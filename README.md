@@ -1,19 +1,18 @@
 # Alex Portfolio
 
-A personal full-stack developer portfolio built to showcase my background, technical skills, projects, certificates, and development journey.
+A personal full-stack developer portfolio built to showcase my background, technical skills, projects, certificates, development journey, and professional interests.
 
 The project includes a public portfolio website and a protected administrative interface for managing portfolio content and visitor messages.
 
 ## Project Overview
 
-The portfolio follows a clean, minimalist, and professional visual direction with purple and blue accents. It is designed to be responsive across desktop, tablet, and mobile devices.
+The portfolio follows a clean, minimalist, and professional visual direction with purple and blue accents. It is designed to provide a responsive experience across desktop, tablet, and mobile devices.
 
 The application uses Next.js for the frontend, FastAPI for the backend REST API, and Supabase for authentication, database, and file storage.
 
 ## Technology Stack
 
 ### Frontend
-
 - Next.js 16 (App Router)
 - React 19
 - TypeScript
@@ -21,34 +20,48 @@ The application uses Next.js for the frontend, FastAPI for the backend REST API,
 - Lucide React
 
 ### Backend
-
 - Python
 - FastAPI
 - Uvicorn
 - Pydantic
 
 ### Database and Services
-
 - Supabase PostgreSQL
 - Supabase Authentication
 - Supabase Storage
 
 ### Deployment
-
 - Fly.io (planned)
 
 ## Main Features
 
 ### Public Portfolio
 
-- Hero section
-- About section
-- Technical skills
-- Projects showcase
-- Certificates
-- Development journey
-- Contact form
-- Responsive navigation and footer
+The public homepage presents my developer profile, technical capabilities, selected projects, and professional interests.
+
+**Core sections:**
+- Hero — introduction and primary links.
+- About — personal background and developer profile.
+- Skills — technical skills and technologies.
+- Projects — portfolio project showcase.
+- Certificates — certifications and achievements.
+- Journey — learning and development journey.
+- Contact — visitor contact form.
+
+**Additional content sections:**
+- Currently Exploring — technologies and topics I am currently exploring.
+- Featured Case Study — an in-depth highlight of a selected project.
+- GitHub & Collaboration — GitHub profile and collaboration-focused content.
+- How I Work — development workflow and working approach.
+- Professional Opportunities — professional interests and opportunities.
+- What I Do — overview of development services and capabilities.
+
+**Public layout:**
+- Responsive navigation and footer.
+- Organized single-page homepage.
+- Dedicated public section components.
+- Consistent styling across the public portfolio.
+- Frontend-managed presentation content alongside backend-managed portfolio records.
 
 The Skills, Projects, Certificates, and Journey sections retrieve their content from the backend API.
 
@@ -58,18 +71,18 @@ Automatic email notifications are not currently implemented.
 
 ### Admin Interface
 
-- Administrator login
-- Protected Admin layout
-- Dashboard with portfolio statistics
-- Project management
-- Project image upload and removal
-- Skills management
-- Certificate management
-- Certificate image upload and removal
-- Journey management
-- Visitor Messages management
-- Administrator profile management
-- Profile avatar upload and removal
+- Administrator login.
+- Protected Admin layout.
+- Dashboard with portfolio statistics.
+- Project management.
+- Project image upload and removal.
+- Skills management.
+- Certificate management.
+- Certificate image upload and removal.
+- Journey management.
+- Visitor Messages management.
+- Administrator profile management.
+- Profile avatar upload and removal.
 
 The Messages interface supports filtering messages, viewing message details, updating message status, and deleting messages.
 
@@ -86,6 +99,11 @@ alex-portfolio/
 │   │   │   ├── (public)/
 │   │   │   └── admin/
 │   │   ├── components/
+│   │   │   ├── public/
+│   │   │   │   ├── layout/
+│   │   │   │   └── sections/
+│   │   │   ├── admin/
+│   │   │   └── shared/
 │   │   ├── features/
 │   │   └── lib/
 │   ├── docs/
@@ -100,72 +118,47 @@ alex-portfolio/
     ├── supabase/
     │   └── migrations/
     └── README.md
-```
 
-The frontend separates public and protected Admin routes. The Dashboard uses a feature-based structure.
-
-The backend organizes application functionality into feature modules under `backend/app/features/`, including Messages.
 
 ## Getting Started
 
 ### Prerequisites
-
-- Node.js compatible with the installed Next.js version
-- npm
+- Node.js and npm
 - Python 3
 - Git
-- Supabase project
+- A Supabase project
 
-### 1. Clone the Repository
+### Backend Setup
 
-```bash
-git clone <your-repository-url>
-cd alex-portfolio
-```
-
-### 2. Backend Setup
-
-Open a terminal:
+From the project root:
 
 ```bash
 cd backend
-
 python3 -m venv venv
 source venv/bin/activate
-
 pip install -r requirements.txt
 ```
 
-Configure the backend environment variables using `backend/.env.example` as a reference.
-
-Make sure the Supabase project and required database tables, migrations, and Storage buckets are configured.
-
-Start the API:
+Configure `backend/.env` using `backend/.env.example`, then start the API:
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-The local API is available at:
+The backend runs at `http://localhost:8000`. Interactive API documentation is available at `http://localhost:8000/docs`.
 
-`http://localhost:8000`
+See [Backend README](backend/README.md) for backend configuration and details.
 
-API documentation:
+### Frontend Setup
 
-`http://localhost:8000/docs`
-
-See the [Backend README](backend/README.md) for complete setup instructions.
-
-### 3. Frontend Setup
-
-Open another terminal:
+Open a second terminal from the project root:
 
 ```bash
 cd frontend
 npm install
 ```
 
-Create `frontend/.env.local`:
+Create `frontend/.env.local` with:
 
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
@@ -177,44 +170,37 @@ Start the development server:
 npm run dev
 ```
 
-Open `http://localhost:3000` in your browser.
+Open `http://localhost:30000 in your browser.
 
-See the [Frontend README](frontend/README.md) for additional details.
+See [Frontend README](frontend/README.md) for frontend setup and details.
 
-## API Integration
+## API Overview
 
-The frontend communicates with the backend through REST endpoints.
+The frontend communicates with the backend through the `/api/v1` API.
 
-| Feature | Public API | Admin API |
-|---|---|---|
-| Projects | List and detail | Create, update, delete |
-| Skills | List and detail | Create, update, delete |
-| Certificates | List and detail | Create, update, delete |
-| Journey | List and detail | Create, update, delete |
-| Contact | Submit message | Manage submitted messages |
-| Profile | — | View and update profile |
-| Uploads | — | Upload and remove images |
+| Feature | Purpose |
+|---|---|
+| Projects | Retrieve and manage portfolio projects |
+| Skills | Retrieve and manage technical skills |
+| Certificates | Retrieve and manage certificates |
+| Journey | Retrieve and manage journey entries |
+| Contact | Submit and manage visitor messages |
+| Profile | Retrieve and update administrator profile |
+| Uploads | Manage project, certificate, and avatar images |
+| Authentication | Authenticate administrators and protect restricted routes |
 
-Admin endpoints require authentication and administrator authorization.
-
-The backend is responsible for validating access tokens and enforcing permissions. Frontend route protection is not a replacement for backend security.
+Administrative operations require valid authentication and administrator authorization.
 
 ## File Storage
 
-Supabase Storage is used for uploaded portfolio images.
-
-Current buckets:
-
+Supabase Storage holds portfolio images in these buckets:
 - `portfolio-projects`
 - `portfolio-certificates`
 - `portfolio-avatars`
 
-The backend validates uploaded image files and performs Storage operations.
-
 ## Documentation
 
 ### Frontend
-
 - [Frontend README](frontend/README.md)
 - [Architecture](frontend/docs/ARCHITECTURE.md)
 - [Components](frontend/docs/COMPONENTS.md)
@@ -223,53 +209,30 @@ The backend validates uploaded image files and performs Storage operations.
 - [Development Guide](frontend/docs/DEVELOPMENT.md)
 
 ### Backend
-
 - [Backend README](backend/README.md)
 - [Architecture](backend/docs/ARCHITECTURE.md)
 - [API Documentation](backend/docs/API.md)
 - [Development Guide](backend/docs/DEVELOPMENT.md)
 - [Security Documentation](backend/docs/SECURITY.md)
 
-## Environment Variables and Security
+## Environment and Security
 
-Environment variables are configured separately:
-
-- Frontend: `frontend/.env.local`
-- Backend: `backend/.env`
-
-Use the respective `.env.example` files as references.
-
-Important security considerations:
-
-- Never commit actual credentials, passwords, or secret keys.
+- Frontend environment variables belong in `frontend/.env.local`.
+- Backend environment variables belong in `backend/.env`.
+- Keep `.env` files and credentials out of version control.
 - Never expose the Supabase service-role key in frontend code.
-- Keep backend authorization checks enabled for protected operations.
-- Review authentication and session handling before production deployment.
+- Protected backend operations must enforce administrator authorization.
+- The frontend currently stores authentication tokens in browser `sessionStorage`.
 
-The current frontend stores authentication tokens in browser `sessionStorage`. A more secure server-managed session architecture may be considered as a future improvement.
-
-## Development Status
+## Project Status
 
 | Area | Status |
 |---|---|
-| Frontend project setup | Implemented |
-| Public portfolio structure | Implemented |
-| Public Skills API integration | Implemented |
-| Public Projects API integration | Implemented |
-| Public Certificates API integration | Implemented |
-| Public Journey API integration | Implemented |
-| Contact form backend integration | Implemented |
-| Admin login and protected layout | Implemented |
-| Dashboard statistics | Implemented |
-| Project management and image uploads | Implemented |
-| Skills management | Implemented |
-| Certificate management and image uploads | Implemented |
-| Journey management | Implemented |
-| Messages management | Implemented |
-| Profile management and avatar uploads | Implemented |
-| Backend feature organization | Implemented |
-| Public design enhancement | Planned |
-| Animation and interaction improvements | Planned |
+| Public portfolio and content sections | Implemented |
+| Backend-connected public content | Implemented |
+| Contact form and message management | Implemented |
+| Admin authentication and management interface | Implemented |
+| Image uploads for projects, certificates, and avatar | Implemented |
 | Production security review | Pending |
 | Production deployment | Pending |
 
@@ -283,4 +246,4 @@ GitHub: [alexgustilo](https://github.com/alexgustilo)
 
 ---
 
-This project is continuously being improved as part of my full-stack development learning journey.
+This project is continuously maintained and improved as part of my full-stack development journey.

@@ -267,7 +267,7 @@ The current frontend stores authentication tokens in browser `sessionStorage`. A
 | Journey management | Implemented |
 | Messages management | Implemented |
 | Profile management and avatar uploads | Implemented |
-| Backend feature organization | In progress |
+| Backend feature organization | Implemented |
 | Public design enhancement | Planned |
 | Animation and interaction improvements | Planned |
 | Production security review | Pending |

@@ -78,7 +78,6 @@ Located in `src/lib/`:
 
 - `api.ts`: shared API requests, token attachment, JSON and FormData handling, and error handling.
 - `auth.ts`: login, refresh, current-user, and logout helpers.
-- `data.ts`: frontend-managed presentation data that is not retrieved from the backend.
 
 ## Guidelines
 

@@ -67,12 +67,9 @@ frontend/
 │   │   ├── public/
 │   │   ├── admin/
 │   │   └── shared/
-│   ├── lib/
-│   │   ├── api.ts
-│   │   ├── auth.ts
-│   │   └── data.ts
-│   ├── hooks/
-│   └── types/
+│   └── lib/
+│       ├── api.ts
+│       └── auth.ts
 ├── docs/
 ├── package.json
 └── README.md

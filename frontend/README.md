@@ -20,13 +20,15 @@ The frontend communicates with FastAPI. It does not connect directly to Supabase
 
 ### Public portfolio
 
-- Single-page portfolio homepage with Hero, About, Skills, Projects, Certificates, Journey, and Contact sections.
+- Single-page portfolio homepage with Hero, About, Skills, Projects, Certificates, Journey, Contact, Currently Exploring, Featured Case Study, GitHub & Collaboration, How I Work, Professional Opportunities, and What I Do sections.
 - Responsive navigation and footer.
+- Additional frontend-managed content sections highlight current learning interests, a featured project case study, GitHub collaboration, development workflow, professional opportunities, and development services.
+- Existing visual direction and page structure are retained while the additional content is integrated.
 - Public route is organized under `src/app/(public)/`; the URL remains `/`.
 - Public section components are located in `src/components/public/sections/`.
 - Skills, Projects, Certificates, and Journey load their content from the FastAPI public API.
 - Contact form submits visitor information to the FastAPI contact endpoint.
-- Hero and About presentation content remains managed by the frontend.
+- Hero, About, and the additional editorial content sections remain managed by the frontend.
 
 ### Admin
 

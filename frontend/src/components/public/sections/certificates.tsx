@@ -35,7 +35,7 @@ export default async function Certificates() {
   }
 
   return (
-    <section id="certificates" className="section-padding bg-muted">
+    <section id="certificates" className="section-padding public-section public-certificates">
       <div className="container">
         <SectionHeading
           label="04 / CERTIFICATES"
@@ -45,39 +45,43 @@ export default async function Certificates() {
 
         <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {certificates.map((certificate) => (
-            <article key={certificate.id} className="portfolio-card p-7">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-100 text-xl font-bold text-primary">
-                ✓
-              </div>
-
-              <p className="mt-7 text-sm font-semibold text-primary">
-                {formatIssueDate(certificate.issue_date)}
-              </p>
-
-              <h3 className="mt-3 text-lg font-bold leading-relaxed">
-                {certificate.title}
-              </h3>
-
-              <p className="mt-2 text-sm font-medium text-muted-foreground">
-                {certificate.issuer}
-              </p>
-
-              {certificate.description && (
-                <p className="mt-3 text-sm text-muted-foreground">
-                  {certificate.description}
-                </p>
-              )}
-
-              {certificate.credential_url && (
-                <a
-                  href={certificate.credential_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-5 inline-block text-sm font-semibold text-primary transition-opacity hover:opacity-70"
-                >
-                  View Credential ↗
+            <article key={certificate.id} className="portfolio-card public-certificate-card overflow-hidden">
+              {certificate.image_url ? (
+                <a href={certificate.image_url} target="_blank" rel="noopener noreferrer" className="public-certificate-image">
+                  <img src={certificate.image_url} alt={`${certificate.title} certificate`} loading="lazy" />
                 </a>
+              ) : (
+                <div className="public-certificate-placeholder">
+                  <span>✳</span>
+                  <small>CERTIFICATE</small>
+                </div>
               )}
+
+              <div className="p-7">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  {formatIssueDate(certificate.issue_date)}
+                </p>
+
+                <h3 className="mt-3 text-lg font-bold leading-relaxed">
+                  {certificate.title}
+                </h3>
+
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {certificate.issuer}
+                </p>
+
+                {certificate.description && (
+                  <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                    {certificate.description}
+                  </p>
+                )}
+
+                {certificate.credential_url && (
+                  <a href={certificate.credential_url} target="_blank" rel="noopener noreferrer" className="mt-5 inline-block text-sm font-semibold text-primary transition-opacity hover:opacity-70">
+                    View Credential ↗
+                  </a>
+                )}
+              </div>
             </article>
           ))}
         </div>

@@ -11,6 +11,7 @@ The Next.js application for Alex Gustilo's personal developer portfolio. It cont
 | TypeScript | Application types |
 | Tailwind CSS 4 | Styling |
 | Lucide React | Interface icons |
+| React Icons | Technology brand icons |
 | ESLint 9 | Linting |
 | FastAPI | Backend REST API |
 

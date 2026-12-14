@@ -41,6 +41,57 @@ const INITIAL_FORM: SkillForm = {
   display_order: 0,
 };
 
+const LEGACY_SKILL_ICONS: Record<string, string> = {
+  html: "logos:html-5",
+  css: "logos:css-3",
+  javascript: "logos:javascript",
+  typescript: "logos:typescript",
+  react: "logos:react",
+  nextjs: "logos:nextjs",
+  tailwindcss: "logos:tailwindcss",
+  python: "logos:python",
+  fastapi: "logos:fastapi",
+  git: "logos:git-icon",
+  github: "logos:github-icon",
+  supabase: "logos:supabase-icon",
+  mysql: "logos:mysql",
+  ubuntu: "logos:ubuntu",
+};
+
+type IconifySearchResponse = {
+  icons: string[];
+};
+
+function SkillIcon({
+  icon,
+  size = 20,
+}: {
+  icon: string | null;
+  size?: number;
+}) {
+  if (!icon) {
+    return <Code2 size={size} />;
+  }
+
+  const iconName = icon.includes(":")
+    ? icon
+    : LEGACY_SKILL_ICONS[icon];
+
+  if (!iconName) {
+    return <Code2 size={size} />;
+  }
+
+  return (
+    <img
+      src={`https://api.iconify.design/${iconName.replace(':', '/')}.svg`}
+      alt=""
+      width={size}
+      height={size}
+      aria-hidden="true"
+    />
+  );
+}
+
 export default function SkillsPage() {
   const [skills, setSkills] = useState<Skill[]>([]);
   const [loading, setLoading] = useState(true);
@@ -50,6 +101,11 @@ export default function SkillsPage() {
   const [editingSkill, setEditingSkill] = useState<Skill | null>(null);
 
   const [form, setForm] = useState<SkillForm>(INITIAL_FORM);
+
+  const [iconSearch, setIconSearch] = useState("");
+  const [iconResults, setIconResults] = useState<string[]>([]);
+  const [iconSearchLoading, setIconSearchLoading] = useState(false);
+  const [iconSearchError, setIconSearchError] = useState("");
 
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -76,10 +132,72 @@ export default function SkillsPage() {
     void loadSkills();
   }, [loadSkills]);
 
+  // Searches the Iconify catalog for technology logos.
+  useEffect(() => {
+    const query = iconSearch.trim();
+
+    if (!formOpen || !query) {
+      setIconResults([]);
+      setIconSearchLoading(false);
+      setIconSearchError("");
+      return;
+    }
+
+    setIconResults([]);
+    setIconSearchLoading(false);
+
+    const controller = new AbortController();
+
+    const timeout = window.setTimeout(async () => {
+      setIconSearchLoading(true);
+      setIconSearchError("");
+
+      try {
+        const params = new URLSearchParams({
+          query,
+          limit: "48",
+          prefixes: "logos,devicon,simple-icons,skill-icons",
+        });
+
+        const response = await fetch(
+          `https://api.iconify.design/search?${params.toString()}`,
+          { signal: controller.signal },
+        );
+
+        if (!response.ok) {
+          throw new Error("Unable to search technology icons.");
+        }
+
+        const data = (await response.json()) as IconifySearchResponse;
+        setIconResults(data.icons ?? []);
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") {
+          return;
+        }
+
+        setIconSearchError(
+          err instanceof Error
+            ? err.message
+            : "Unable to search technology icons.",
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setIconSearchLoading(false);
+        }
+      }
+    }, 350);
+
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [formOpen, iconSearch]);
+
   // Opens an empty form for creating a skill.
   function openCreateForm() {
     setEditingSkill(null);
     setForm(INITIAL_FORM);
+    setIconSearch("");
     setError("");
     setNotice("");
     setFormOpen(true);
@@ -97,6 +215,7 @@ export default function SkillsPage() {
       display_order: skill.display_order,
     });
 
+    setIconSearch(skill.name);
     setError("");
     setNotice("");
     setFormOpen(true);
@@ -329,11 +448,7 @@ export default function SkillsPage() {
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-purple-50 to-blue-50 text-[#6d5ce7]">
-                        {skill.icon ? (
-                          <span className="text-lg">{skill.icon}</span>
-                        ) : (
-                          <Code2 size={20} />
-                        )}
+                        <SkillIcon icon={skill.icon} size={20} />
                       </div>
 
                       <div className="min-w-0 flex-1">
@@ -511,29 +626,110 @@ export default function SkillsPage() {
                 </p>
               </div>
 
-              {/* Optional icon */}
+              {/* Technology icon picker */}
               <div>
-                <label
-                  htmlFor="skill-icon"
-                  className="mb-2 block text-sm font-medium text-gray-700"
-                >
-                  Icon or Emoji
-                </label>
+                <div className="mb-3">
+                  <p className="text-sm font-medium text-gray-700">
+                    Technology Icon
+                  </p>
+                  <p className="mt-1 text-xs text-gray-400">
+                    Search and select a technology logo.
+                  </p>
+                </div>
 
                 <input
-                  id="skill-icon"
-                  type="text"
-                  value={form.icon}
-                  onChange={(event) =>
-                    setForm({ ...form, icon: event.target.value })
-                  }
-                  placeholder="e.g. ⚛️"
+                  type="search"
+                  value={iconSearch}
+                  onChange={(event) => setIconSearch(event.target.value)}
+                  placeholder="Search Docker, Laravel, Redis, Kubernetes..."
                   className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#6d5ce7] focus:ring-2 focus:ring-[#6d5ce7]/10"
                 />
 
-                <p className="mt-1.5 text-xs text-gray-400">
-                  Optional. You can use an emoji or leave this empty.
-                </p>
+                {form.icon && (
+                  <div className="mt-3 flex items-center justify-between rounded-xl border border-purple-200 bg-purple-50 p-3">
+                    <div className="flex items-center gap-3">
+                      <SkillIcon icon={form.icon} size={26} />
+                      <div>
+                        <p className="text-xs font-medium text-gray-700">
+                          Selected icon
+                        </p>
+                        <p className="text-xs text-gray-500">{form.icon}</p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setForm({ ...form, icon: "" })}
+                      className="text-xs font-medium text-red-500 hover:text-red-600"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                )}
+
+                <div className="mt-3">
+                  {iconSearchLoading && (
+                    <p className="py-4 text-center text-xs text-gray-400">
+                      Searching icons...
+                    </p>
+                  )}
+
+                  {iconSearchError && (
+                    <p className="py-4 text-center text-xs text-red-500">
+                      {iconSearchError}
+                    </p>
+                  )}
+
+                  {!iconSearchLoading &&
+                    !iconSearchError &&
+                    iconSearch.trim() &&
+                    iconResults.length === 0 && (
+                      <p className="py-4 text-center text-xs text-gray-400">
+                        No matching technology icons found.
+                      </p>
+                    )}
+
+                  {!iconSearch.trim() && (
+                    <p className="py-4 text-center text-xs text-gray-400">
+                      Enter a technology name to search its icon.
+                    </p>
+                  )}
+
+                  {iconResults.length > 0 && (
+                    <div className="grid max-h-64 grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-4">
+                      {iconResults.map((iconName) => {
+                        const selected = form.icon === iconName;
+
+                        return (
+                          <button
+                            key={iconName}
+                            type="button"
+                            onClick={() =>
+                              setForm({ ...form, icon: iconName })
+                            }
+                            aria-pressed={selected}
+                            className={`flex min-w-0 flex-col items-center justify-center gap-2 rounded-xl border p-3 transition ${
+                              selected
+                                ? "border-[#6d5ce7] bg-purple-50 ring-2 ring-[#6d5ce7]/10"
+                                : "border-gray-200 hover:border-purple-300 hover:bg-gray-50"
+                            }`}
+                          >
+                            <img
+                              src={`https://api.iconify.design/${iconName.replace(':', '/')}.svg`}
+                              alt=""
+                              width={26}
+                              height={26}
+                              loading="lazy"
+                            />
+                            <span className="w-full truncate text-center text-xs font-medium text-gray-700">
+                              {iconName.split(":")[1]?.replace(/-/g, " ")}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Display order */}

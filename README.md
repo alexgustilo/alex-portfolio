@@ -1,12 +1,12 @@
 # Alex Portfolio
 
-A personal full-stack developer portfolio built to showcase my background, technical skills, projects, certificates, development journey, and professional interests.
+A personal software developer portfolio built to showcase my background, technical skills, projects, certificates, development journey, and professional interests.
 
 The project includes a public portfolio website and a protected administrative interface for managing portfolio content and visitor messages.
 
 ## Project Overview
 
-The portfolio follows a clean, minimalist, and professional visual direction with purple and blue accents. It is designed to provide a responsive experience across desktop, tablet, and mobile devices.
+The public portfolio follows a dark, minimalist, and professional visual direction with blue and purple accents. It is designed to provide a responsive experience across desktop, tablet, and mobile devices.
 
 The application uses Next.js for the frontend, FastAPI for the backend REST API, and Supabase for authentication, database, and file storage.
 
@@ -18,6 +18,7 @@ The application uses Next.js for the frontend, FastAPI for the backend REST API,
 - TypeScript
 - Tailwind CSS 4
 - Lucide React
+- React Icons
 
 ### Backend
 - Python
@@ -170,7 +171,7 @@ Start the development server:
 npm run dev
 ```
 
-Open `http://localhost:30000 in your browser.
+Open `http://localhost:3000` in your browser.
 
 See [Frontend README](frontend/README.md) for frontend setup and details.
 
@@ -240,10 +241,10 @@ Supabase Storage holds portfolio images in these buckets:
 
 **Alex Gustilo**
 
-BSIT Student | Aspiring Full-Stack Developer
+Third-Year BSIT Student | Aspiring Software Developer
 
 GitHub: [alexgustilo](https://github.com/alexgustilo)
 
 ---
 
-This project is continuously maintained and improved as part of my full-stack development journey.
+This project is continuously maintained and improved as part of my software development journey.

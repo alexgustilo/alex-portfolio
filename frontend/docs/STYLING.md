@@ -8,16 +8,16 @@ Most component styling is expressed through Tailwind utility classes.
 
 ## Existing visual direction
 
-The portfolio currently follows a purple-blue visual direction:
+The public portfolio uses a dark visual theme with blue and purple accents. Its theme variables are scoped to `.public-site` in `src/app/globals.css`.
 
-- Clean and professional portfolio presentation.
-- Light backgrounds and readable text.
-- Purple and blue accent colors.
-- Subtle borders and rounded cards.
-- Responsive spacing and layouts.
-- Consistent visual treatment across public and Admin pages.
+- Dark public background (`#0a0b12`).
+- Light foreground text for readability.
+- Blue primary accent (`#7390fa`).
+- Purple secondary accent (`#a895ff`).
+- Dark card surfaces and subtle borders.
+- Responsive spacing, typography, and layouts.
 
-Some Admin screens use explicit color values, while public components also use shared theme classes and global styles.
+The global CSS root variables retain light defaults. The public website overrides these values inside `.public-site`. Admin pages have their own styling and should not automatically be described as using the public dark theme.
 
 ## Styling guidelines
 

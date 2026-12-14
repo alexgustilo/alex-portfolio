@@ -1,6 +1,6 @@
 # Alex Portfolio — Frontend
 
-The Next.js application for Alex Gustilo's personal developer portfolio. It contains the public portfolio website and the administrator interface.
+The Next.js application for Alex Gustilo's personal software developer portfolio. It contains the public portfolio website and the administrator interface.
 
 ## Technology
 
@@ -23,6 +23,7 @@ The frontend communicates with FastAPI. It does not connect directly to Supabase
 
 - Single-page portfolio homepage with Hero, About, Skills, Projects, Certificates, Journey, Contact, Currently Exploring, Featured Case Study, GitHub & Collaboration, How I Work, Professional Opportunities, and What I Do sections.
 - Responsive navigation and footer.
+- Dark public portfolio theme with blue and purple accents, scoped to the public website.
 - Additional frontend-managed content sections highlight current learning interests, a featured project case study, GitHub collaboration, development workflow, professional opportunities, and development services.
 - Existing visual direction and page structure are retained while the additional content is integrated.
 - Public route is organized under `src/app/(public)/`; the URL remains `/`.

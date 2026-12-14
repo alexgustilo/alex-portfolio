@@ -23,9 +23,9 @@ Located in `src/components/public/sections/`:
 - `currently-exploring.tsx`: highlights technologies and topics currently being explored.
 - `featured-case-study.tsx`: presents an in-depth overview of a selected project.
 - `github-collaboration.tsx`: showcases GitHub activity and collaboration interests.
-- `workflow.tsx`: explains the development workflow and working approach.
+- `how-i-work.tsx`: explains the development workflow and working approach.
 - `professional-opportunities.tsx`: communicates professional interests and opportunities.
-- `services.tsx`: summarizes development services and capabilities.
+- `what-i-do.tsx`: summarizes development services and capabilities.
 
 Skills, Projects, Certificates, and Journey use public API endpoints. Contact submits data to the public Contact API.
 
